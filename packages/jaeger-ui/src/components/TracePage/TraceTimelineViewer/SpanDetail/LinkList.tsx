@@ -5,6 +5,7 @@ import * as React from 'react';
 import './LinkList.css';
 import { ILink } from '../../../../types/otel';
 import ReferenceLink from '../../url/ReferenceLink';
+import AttributesTable from './AttributesTable';
 
 type LinkListProps = {
   links: ReadonlyArray<ILink>;
@@ -37,6 +38,11 @@ export default function LinkList(props: LinkListProps) {
                   </small>
                 </span>
               </ReferenceLink>
+              {link.attributes.size > 0 && (
+                <div className="ReferencesList--attributes">
+                  <AttributesTable data={link.attributes} linksGetter={null} />
+                </div>
+              )}
             </li>
           );
         })}

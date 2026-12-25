@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import LinkList from './LinkList';
+import { makeAttributes } from '../../../../model/attributes';
 
 vi.mock('../../url/ReferenceLink', () => {
   return mockDefault(function MockReferenceLink({ children, link }) {
@@ -29,6 +30,7 @@ const links = [
     },
     spanID: 'span1',
     traceID,
+    attributes: makeAttributes(),
   },
   {
     span: {
@@ -41,10 +43,12 @@ const links = [
     },
     spanID: 'span3',
     traceID,
+    attributes: makeAttributes(),
   },
   {
     spanID: 'span5',
     traceID: 'trace2',
+    attributes: makeAttributes(),
   },
 ];
 
@@ -89,5 +93,32 @@ describe('<LinkList />', () => {
     listItems.forEach(item => {
       expect(item).toHaveClass('ReferencesList--Item');
     });
+  });
+
+  it('does not render an attributes table for links without attributes', () => {
+    const { container } = render(<LinkList {...props} />);
+
+    expect(container.querySelector('.KeyValueTable')).not.toBeInTheDocument();
+  });
+
+  it('renders link attributes outside the clickable link', () => {
+    const linkWithAttributes = {
+      spanID: 'span7',
+      traceID: 'trace3',
+      attributes: makeAttributes([
+        { key: 'link.reason', value: 'batch' },
+        { key: 'messaging.message.id', value: 'msg-42' },
+      ]),
+    };
+    render(<LinkList {...props} links={[linkWithAttributes]} />);
+
+    const item = screen.getByRole('listitem');
+    expect(within(item).getByText('link.reason')).toBeInTheDocument();
+    expect(within(item).getByText('batch')).toBeInTheDocument();
+    expect(within(item).getByText('messaging.message.id')).toBeInTheDocument();
+    expect(within(item).getByText('msg-42')).toBeInTheDocument();
+
+    const referenceLink = screen.getByTestId('reference-link');
+    expect(within(referenceLink).queryByText('link.reason')).not.toBeInTheDocument();
   });
 });

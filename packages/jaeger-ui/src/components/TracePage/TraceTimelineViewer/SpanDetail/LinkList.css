@@ -35,6 +35,10 @@ SPDX-License-Identifier: Apache-2.0
   background: var(--surface-secondary);
 }
 
+.ReferencesList--attributes {
+  padding: 0 0.5rem 0.5rem;
+}
+
 .SpanReference--debugInfo {
   letter-spacing: 0.25px;
   margin: 0.5em 0 0;
